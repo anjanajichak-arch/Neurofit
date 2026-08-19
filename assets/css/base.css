@@ -1,0 +1,253 @@
+/* ==========================================================================
+   NeuroFit — base.css
+   Design tokens, resets, typography, animated background, utilities
+   ========================================================================== */
+
+:root {
+  /* Accent (hue is user-configurable) */
+  --hue: 258;
+  --accent: hsl(var(--hue) 85% 66%);
+  --accent-strong: hsl(var(--hue) 85% 58%);
+  --accent-dim: hsl(var(--hue) 60% 42%);
+  --accent-soft: hsl(var(--hue) 85% 66% / 0.14);
+  --accent-line: hsl(var(--hue) 85% 66% / 0.32);
+  --accent-glow: hsl(var(--hue) 85% 60% / 0.45);
+  --accent-2: hsl(calc(var(--hue) + 60) 85% 64%);
+
+  /* Surfaces */
+  --bg: #08080e;
+  --bg-2: #0d0d16;
+  --panel: #14141f;
+  --panel-2: #1a1a27;
+  --panel-3: #21212f;
+  --line: rgba(255, 255, 255, 0.07);
+  --line-strong: rgba(255, 255, 255, 0.14);
+
+  /* Text */
+  --text: #f2f2f7;
+  --muted: #9797ad;
+  --faint: #6b6b80;
+
+  /* Semantic */
+  --good: #2fd6a3;
+  --good-soft: rgba(47, 214, 163, 0.14);
+  --bad: #ff6b81;
+  --bad-soft: rgba(255, 107, 129, 0.14);
+  --warn: #ffcc5c;
+  --warn-soft: rgba(255, 204, 92, 0.14);
+
+  /* Shape */
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 22px;
+  --r-xl: 28px;
+  --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.3);
+  --shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  --shadow-glow: 0 0 34px var(--accent-glow);
+
+  /* Motion */
+  --t-fast: 130ms cubic-bezier(0.22, 1, 0.36, 1);
+  --t: 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  --t-slow: 460ms cubic-bezier(0.22, 1, 0.36, 1);
+
+  --font: "Inter", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif;
+  --mono: "JetBrains Mono", "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+
+  --header-h: 68px;
+  --maxw: 1240px;
+}
+
+/* High-contrast / colour-blind-safer palette */
+html[data-contrast="high"] {
+  --bg: #000005;
+  --panel: #16162a;
+  --panel-2: #1d1d34;
+  --line: rgba(255, 255, 255, 0.18);
+  --muted: #c2c2d6;
+  --good: #38f2b6;
+  --bad: #ff8fa3;
+  --text: #ffffff;
+}
+
+/* Reduced motion — respected both from OS and the in-app switch */
+html[data-motion="off"] *,
+html[data-motion="off"] *::before,
+html[data-motion="off"] *::after {
+  animation-duration: 1ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 1ms !important;
+  scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion="on"]) *,
+  html:not([data-motion="on"]) *::before,
+  html:not([data-motion="on"]) *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  overscroll-behavior-y: contain;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.5;
+  overflow-x: hidden;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Everything is un-selectable except real text inputs (prevents ugly
+   double-tap selection while playing fast games). */
+body,
+button,
+.card,
+.tile {
+  user-select: none;
+}
+input,
+textarea {
+  user-select: text;
+}
+
+button,
+input,
+select {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--panel-3);
+  border-radius: 10px;
+  border: 2px solid var(--bg);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-dim);
+}
+
+/* --- Ambient background ------------------------------------------------ */
+.bg-fx {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(1100px 700px at 12% -10%, hsl(var(--hue) 70% 30% / 0.28), transparent 62%),
+    radial-gradient(900px 620px at 92% 8%, hsl(calc(var(--hue) + 70) 70% 30% / 0.22), transparent 60%),
+    radial-gradient(800px 800px at 50% 110%, hsl(calc(var(--hue) - 40) 70% 28% / 0.2), transparent 60%),
+    linear-gradient(180deg, var(--bg), var(--bg-2));
+}
+.bg-fx::after {
+  /* subtle grid */
+  content: "";
+  position: absolute;
+  inset: -50%;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+  background-size: 46px 46px;
+  mask-image: radial-gradient(circle at 50% 30%, #000 0%, transparent 70%);
+  animation: drift 60s linear infinite;
+}
+@keyframes drift {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-46px, -46px, 0); }
+}
+
+/* --- Typography helpers ------------------------------------------------ */
+h1, h2, h3, h4 {
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  font-weight: 750;
+}
+.gradient-text {
+  background: linear-gradient(100deg, var(--text) 6%, var(--accent) 58%, var(--accent-2) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+.faint { color: var(--faint); }
+.center { text-align: center; }
+.hidden { display: none !important; }
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* --- Shared animations ------------------------------------------------- */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes pop-in {
+  0% { opacity: 0; transform: scale(0.9); }
+  60% { opacity: 1; transform: scale(1.03); }
+  100% { transform: scale(1); }
+}
+@keyframes soft-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.06); opacity: 0.86; }
+}
+@keyframes shake-x {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(7px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(3px); }
+}
+@keyframes ring-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(220%); }
+}
+@keyframes float-up-out {
+  0% { opacity: 0; transform: translate(-50%, 0) scale(0.8); }
+  25% { opacity: 1; transform: translate(-50%, -18px) scale(1.05); }
+  100% { opacity: 0; transform: translate(-50%, -74px) scale(1); }
+}
+.anim-shake { animation: shake-x 400ms cubic-bezier(0.36, 0.07, 0.19, 0.97); }
+.anim-pop { animation: pop-in 260ms cubic-bezier(0.22, 1, 0.36, 1); }

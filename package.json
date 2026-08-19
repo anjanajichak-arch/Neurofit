@@ -1,0 +1,15 @@
+{
+  "name": "neurofit",
+  "version": "2.0.0",
+  "private": true,
+  "description": "NeuroFit \u2014 11 adaptive brain-training games with endless levels, daily challenges and badges. No build step.",
+  "scripts": {
+    "start": "python3 -m http.server 8080",
+    "test": "node tests/smoke.mjs && node tests/play.mjs",
+    "test:smoke": "node tests/smoke.mjs",
+    "test:play": "node tests/play.mjs"
+  },
+  "devDependencies": {
+    "jsdom": "^30.0.1"
+  }
+}
